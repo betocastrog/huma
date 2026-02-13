@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { SiteProvider } from './context/SiteContext';
+import { ContentProvider } from './context/ContentContext';
 import DynamicNavbar from './components/DynamicNavbar';
 import Inicio from './pages/Inicio';
 import Nosotros from './pages/Nosotros';
@@ -9,7 +10,7 @@ import Productos from './pages/Productos';
 import Instrumentacion from './pages/Instrumentacion';
 import Aplicaciones from './pages/Aplicaciones';
 import Contacto from './pages/Contacto';
-import ControlPanel from './pages/Admin/ControlPanel';
+import Dashboard from './pages/Admin/Dashboard';
 
 const ScrollToTop = () => {
     const { pathname } = useLocation();
@@ -40,22 +41,24 @@ const PublicLayout = ({ children }: { children: React.ReactNode }) => {
 
 function App() {
     return (
-        <SiteProvider>
-            <Router>
-                <ScrollToTop />
-                <Routes>
-                    <Route path="/admin" element={<ControlPanel />} />
+        <ContentProvider>
+            <SiteProvider>
+                <Router>
+                    <ScrollToTop />
+                    <Routes>
+                        <Route path="/admin" element={<Dashboard />} />
 
-                    <Route path="/" element={<PublicLayout><Inicio /></PublicLayout>} />
-                    <Route path="/nosotros" element={<PublicLayout><Nosotros /></PublicLayout>} />
-                    <Route path="/servicios" element={<PublicLayout><Servicios /></PublicLayout>} />
-                    <Route path="/productos" element={<PublicLayout><Productos /></PublicLayout>} />
-                    <Route path="/instrumentacion" element={<PublicLayout><Instrumentacion /></PublicLayout>} />
-                    <Route path="/aplicaciones" element={<PublicLayout><Aplicaciones /></PublicLayout>} />
-                    <Route path="/contacto" element={<PublicLayout><Contacto /></PublicLayout>} />
-                </Routes>
-            </Router>
-        </SiteProvider>
+                        <Route path="/" element={<PublicLayout><Inicio /></PublicLayout>} />
+                        <Route path="/nosotros" element={<PublicLayout><Nosotros /></PublicLayout>} />
+                        <Route path="/servicios" element={<PublicLayout><Servicios /></PublicLayout>} />
+                        <Route path="/productos" element={<PublicLayout><Productos /></PublicLayout>} />
+                        <Route path="/instrumentacion" element={<PublicLayout><Instrumentacion /></PublicLayout>} />
+                        <Route path="/aplicaciones" element={<PublicLayout><Aplicaciones /></PublicLayout>} />
+                        <Route path="/contacto" element={<PublicLayout><Contacto /></PublicLayout>} />
+                    </Routes>
+                </Router>
+            </SiteProvider>
+        </ContentProvider>
     );
 }
 

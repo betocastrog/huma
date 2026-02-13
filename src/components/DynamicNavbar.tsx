@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useContent } from '../context/ContentContext';
 
 const DynamicNavbar: React.FC = () => {
-    const { siteData } = useSite();
+    const { content } = useContent();
     const location = useLocation();
 
     return (
@@ -12,14 +12,14 @@ const DynamicNavbar: React.FC = () => {
                 <div className="flex items-center gap-8 h-full">
                     <Link to="/" className="flex items-center gap-2 pr-6 border-r border-[#e0e0e0] h-full">
                         <img
-                            src={siteData.branding.logoUrl}
+                            src={content.brand.logoUrl}
                             alt="Logo"
                             className="h-8 w-auto object-contain"
                         />
                     </Link>
 
                     <div className="hidden md:flex items-center h-full">
-                        {siteData.navigation.map((item) => (
+                        {content.navigation.map((item) => (
                             <Link
                                 key={item.id}
                                 to={item.path}
@@ -28,7 +28,7 @@ const DynamicNavbar: React.FC = () => {
                                     : ''
                                     }`}
                             >
-                                {item.label}
+                                {item.name}
                             </Link>
                         ))}
                     </div>
