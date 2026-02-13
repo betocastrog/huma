@@ -39,10 +39,12 @@ const defaultContent: PageContent = {
     },
     navigation: [
         { id: '1', name: 'Inicio', path: '/' },
-        { id: '2', name: 'Servicios', path: '/servicios' },
-        { id: '3', name: 'Productos', path: '/productos' },
-        { id: '4', name: 'Nosotros', path: '/nosotros' },
-        { id: '5', name: 'Contacto', path: '/contacto' },
+        { id: '2', name: 'Nosotros', path: '/nosotros' },
+        { id: '3', name: 'Servicios', path: '/servicios' },
+        { id: '4', name: 'Productos', path: '/productos' },
+        { id: '5', name: 'Instrumentación', path: '/instrumentacion' },
+        { id: '6', name: 'Aplicaciones', path: '/aplicaciones' },
+        { id: '7', name: 'Contacto', path: '/contacto' }
     ],
     hero: {
         title: "Control y Eficiencia en cada Gota",
