@@ -19,10 +19,18 @@ export interface SectionContent {
     imageUrl: string;
 }
 
+export interface HeroImage {
+    id: string;
+    url: string;
+    title: string;
+    description: string;
+}
+
 export interface PageContent {
     brand: BrandSettings;
     navigation: NavItem[];
     hero: SectionContent;
+    heroImages: HeroImage[];
     nosotros: SectionContent;
     servicios: SectionContent;
     productos: SectionContent;
@@ -51,6 +59,20 @@ const defaultContent: PageContent = {
         description: "Soluciones para la administración, distribución y control del agua.",
         imageUrl: "https://placehold.co/1920x1080/003366/ffffff?text=Huma+Hero+Image"
     },
+    heroImages: [
+        {
+            id: 'h1',
+            url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2070&auto=format&fit=crop',
+            title: 'Sistemas de Infraestructura',
+            description: 'Control y Eficiencia en cada Gota'
+        },
+        {
+            id: 'h2',
+            url: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=2070&auto=format&fit=crop',
+            title: 'Soluciones Tecnológicas',
+            description: 'Innovación en Automatización Hídrica'
+        }
+    ],
     nosotros: {
         title: "Sobre Nosotros",
         description: "Brindar la llave a las mejores soluciones tecnológicas de control y medición.",
@@ -80,6 +102,7 @@ interface ContentContextType {
     updateSection: (sectionKey: string, data: Partial<SectionContent>) => void;
     updateBrand: (data: Partial<BrandSettings>) => void;
     updateNavigation: (newNav: NavItem[]) => void;
+    updateHeroImages: (images: HeroImage[]) => void;
     resetContent: () => void;
 }
 
@@ -123,6 +146,13 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
         }));
     };
 
+    const updateHeroImages = (images: HeroImage[]) => {
+        setContent(prev => ({
+            ...prev,
+            heroImages: images
+        }));
+    };
+
     const resetContent = () => {
         if (confirm("¿Estás seguro de restaurar todos los valores por defecto?")) {
             setContent(defaultContent);
@@ -130,7 +160,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     };
 
     return (
-        <ContentContext.Provider value={{ content, updateSection, updateBrand, updateNavigation, resetContent }}>
+        <ContentContext.Provider value={{ content, updateSection, updateBrand, updateNavigation, updateHeroImages, resetContent }}>
             {children}
         </ContentContext.Provider>
     );
