@@ -1,351 +1,183 @@
 import React, { useState } from 'react';
-import { useContent, SectionContent, NavItem, HeroImage } from '../../context/ContentContext';
+import { useContent, GridItem } from '../../context/ContentContext';
 import MediaEditor from '../../components/Admin/MediaEditor';
-import { LogOut, RotateCcw, Monitor, LayoutDashboard, Menu as MenuIcon, Image as ImageIcon, Plus, Trash2, Edit } from 'lucide-react';
+import { LogOut, RotateCcw, Monitor, LayoutDashboard, Menu as MenuIcon, Image as ImageIcon, Plus, Trash2, Edit, Info, Briefcase, Box, Activity, Layers, Mail } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+type Tab = 'hero' | 'nosotros' | 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones' | 'contacto' | 'brand' | 'navigation';
+
 const Dashboard = () => {
-    const { content, updateSection, updateBrand, updateNavigation, updateHeroImages, resetContent } = useContent();
+    const { content, updateSection, updateBrand, updateNavigation, updateHeroImages, updateGridItems, resetContent } = useContent();
     const navigate = useNavigate();
 
-    // -- Authentication State --
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [password, setPassword] = useState('');
-    const [loginError, setLoginError] = useState('');
 
-    // -- Tab State --
-    const [activeTab, setActiveTab] = useState<'content' | 'navigation' | 'brand' | 'hero-carousel'>('content');
+    const [activeTab, setActiveTab] = useState<Tab>('hero');
 
     const handleLogin = (e: React.FormEvent) => {
         e.preventDefault();
-        if (password === 'huma2026') {
-            setIsAuthenticated(true);
-            setLoginError('');
-        } else {
-            setLoginError('Contraseña incorrecta.');
-        }
+        if (password === 'huma2026') setIsAuthenticated(true);
     };
 
-    const handleLogout = () => {
-        setIsAuthenticated(false);
-        setPassword('');
+    const handleGridItemChange = (section: 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones', id: string, field: keyof GridItem, value: string) => {
+        const newItems = content[section].map(item => item.id === id ? { ...item, [field]: value } : item);
+        updateGridItems(section, newItems);
     };
 
-    // -- Content Handlers --
-    const sections = ['nosotros', 'servicios', 'productos', 'contacto'];
-
-    const handleTextChange = (section: string, field: keyof SectionContent, value: string) => {
-        updateSection(section, { [field]: value });
+    const addGridItem = (section: 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones') => {
+        const newItem = { id: Math.random().toString(36).substr(2, 9), titulo: 'Nuevo', descripcion: '', imageUrl: '', categoria: '' };
+        updateGridItems(section, [...content[section], newItem]);
     };
 
-    // -- Navigation Handlers --
-    const handleNavChange = (id: string, field: keyof NavItem, value: string) => {
-        const newNav = content.navigation.map(item =>
-            item.id === id ? { ...item, [field]: value } : item
-        );
-        updateNavigation(newNav);
+    const deleteGridItem = (section: 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones', id: string) => {
+        if (confirm('¿Eliminar?')) updateGridItems(section, content[section].filter(i => i.id !== id));
     };
 
-    const handleAddNavItem = () => {
-        const newId = Math.random().toString(36).substr(2, 9);
-        const newNav = [...content.navigation, { id: newId, name: 'Nuevo Link', path: '/' }];
-        updateNavigation(newNav);
-    };
-
-    const handleDeleteNavItem = (id: string) => {
-        if (confirm('¿Eliminar este ítem del menú?')) {
-            const newNav = content.navigation.filter(item => item.id !== id);
-            updateNavigation(newNav);
-        }
-    };
-
-    // -- Hero Carousel Handlers --
-    const handleAddHeroSlide = () => {
-        const newId = Math.random().toString(36).substr(2, 9);
-        const newImages = [...(content.heroImages || []), { 
-            id: newId, 
-            url: 'https://placehold.co/1920x1080/003366/ffffff?text=Nueva+Imagen+Hero', 
-            title: 'Título del Slide', 
-            description: 'Descripción del slide' 
-        }];
-        updateHeroImages(newImages);
-    };
-
-    const handleHeroSlideChange = (id: string, field: keyof HeroImage, value: string) => {
-        const newImages = content.heroImages.map(img => 
-            img.id === id ? { ...img, [field]: value } : img
-        );
-        updateHeroImages(newImages);
-    };
-
-    const handleDeleteHeroSlide = (id: string) => {
-        if (confirm('¿Eliminar esta imagen del carrusel?')) {
-            const newImages = content.heroImages.filter(img => img.id !== id);
-            updateHeroImages(newImages);
-        }
-    };
-
-    if (!isAuthenticated) {
-        return (
-            <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-                <div className="bg-white p-8 rounded-lg shadow-md w-96">
-                    <div className="flex justify-center mb-6">
-                        <div className="w-12 h-12 bg-[#0f62fe] rounded-lg flex items-center justify-center text-white font-bold text-xl">
-                            H
-                        </div>
-                    </div>
-                    <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">CMS Admin</h2>
-                    <form onSubmit={handleLogin} className="space-y-4">
-                        <input
-                            type="password"
-                            placeholder="Contraseña de acceso"
-                            className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-[#0f62fe] outline-none"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            autoFocus
-                        />
-                        {loginError && <p className="text-red-500 text-sm">{loginError}</p>}
-                        <button type="submit" className="w-full py-2 bg-[#0f62fe] text-white rounded-md hover:bg-[#0043ce] transition-colors font-medium">
-                            Entrar
-                        </button>
-                    </form>
-                    <button onClick={() => navigate('/')} className="block w-full text-center mt-4 text-sm text-gray-400 hover:text-gray-600">
-                        Volver al sitio
-                    </button>
-                </div>
+    if (!isAuthenticated) return (
+        <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+            <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md text-center">
+                <div className="w-16 h-16 bg-[#0f62fe] rounded-2xl flex items-center justify-center text-white font-bold text-2xl mx-auto mb-6">H</div>
+                <h2 className="text-2xl font-bold mb-6">CMS Huma 2.0</h2>
+                <form onSubmit={handleLogin} className="space-y-4">
+                    <input type="password" placeholder="Contraseña" className="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-[#0f62fe] outline-none" value={password} onChange={e => setPassword(e.target.value)} autoFocus />
+                    <button type="submit" className="w-full py-3 bg-[#0f62fe] text-white rounded-xl hover:bg-[#0043ce] transition-all font-bold">Entrar</button>
+                </form>
+                <button onClick={() => navigate('/')} className="mt-6 text-sm text-gray-400 hover:text-gray-600">Volver al sitio</button>
             </div>
-        );
-    }
+        </div>
+    );
+
+    const SidebarButton = ({ tab, icon: Icon, label }: { tab: Tab, icon: any, label: string }) => (
+        <button onClick={() => setActiveTab(tab)} className={`w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition-all ${activeTab === tab ? 'bg-[#0f62fe] text-white shadow-lg scale-105' : 'bg-white text-gray-600 hover:bg-gray-50 border border-transparent'}`}>
+            <Icon size={20} /> <span className="font-medium">{label}</span>
+        </button>
+    );
 
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
-            <header className="bg-white shadow sticky top-0 z-40">
-                <div className="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
-                    <div className="flex items-center gap-3">
-                        <LayoutDashboard className="text-[#0f62fe]" />
-                        <h1 className="text-xl font-bold text-gray-800">Panel de Control</h1>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <button onClick={() => window.open('/', '_blank')} className="btn-secondary flex items-center gap-2 text-sm text-[#0f62fe] bg-blue-50 px-3 py-1.5 rounded-md hover:bg-blue-100">
-                            <Monitor size={16} /> Ver Web
-                        </button>
-                        <button onClick={handleLogout} className="text-sm text-gray-500 hover:text-red-500 flex items-center gap-1">
-                            <LogOut size={16} /> Salir
-                        </button>
-                    </div>
+            <header className="bg-white border-b sticky top-0 z-40 px-6 py-4 flex justify-between items-center shadow-sm">
+                <div className="flex items-center gap-3"><LayoutDashboard className="text-[#0f62fe]" /><h1 className="text-xl font-bold">Admin Panel</h1></div>
+                <div className="flex gap-4">
+                    <button onClick={() => window.open('/', '_blank')} className="flex items-center gap-2 bg-blue-50 text-[#0f62fe] px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-100"><Monitor size={16} /> Ver Web</button>
+                    <button onClick={() => setIsAuthenticated(false)} className="text-gray-400 hover:text-red-500 transition-colors"><LogOut size={20} /></button>
                 </div>
             </header>
 
-            <main className="flex-grow max-w-7xl mx-auto px-4 w-full py-8 grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div className="md:col-span-1 space-y-2">
-                    <button
-                        onClick={() => setActiveTab('hero-carousel')}
-                        className={`w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-colors ${activeTab === 'hero-carousel' ? 'bg-[#0f62fe] text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-100'}`}
-                    >
-                        <ImageIcon size={20} /> Carrusel Hero
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('content')}
-                        className={`w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-colors ${activeTab === 'content' ? 'bg-[#0f62fe] text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-100'}`}
-                    >
-                        <ImageIcon size={20} /> Otras Páginas
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('navigation')}
-                        className={`w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-colors ${activeTab === 'navigation' ? 'bg-[#0f62fe] text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-100'}`}
-                    >
-                        <MenuIcon size={20} /> Menú & Rutas
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('brand')}
-                        className={`w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-colors ${activeTab === 'brand' ? 'bg-[#0f62fe] text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-100'}`}
-                    >
-                        <Edit size={20} /> Identidad (Logo)
-                    </button>
-
-                    <div className="pt-8 border-t border-gray-200 mt-8">
-                        <button onClick={resetContent} className="w-full text-left px-4 py-2 rounded-lg flex items-center gap-3 text-red-500 hover:bg-red-50 text-sm">
-                            <RotateCcw size={16} /> Restaurar Fábrica
-                        </button>
-                    </div>
+            <main className="flex-grow max-w-[1400px] mx-auto w-full p-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <div className="space-y-2">
+                    <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 ml-2">Páginas</div>
+                    <SidebarButton tab="hero" icon={ImageIcon} label="Inicio (Hero)" />
+                    <SidebarButton tab="nosotros" icon={Info} label="Nosotros" />
+                    <SidebarButton tab="servicios" icon={Briefcase} label="Servicios" />
+                    <SidebarButton tab="productos" icon={Box} label="Productos" />
+                    <SidebarButton tab="instrumentacion" icon={Activity} label="Instrumentación" />
+                    <SidebarButton tab="aplicaciones" icon={Layers} label="Aplicaciones" />
+                    <SidebarButton tab="contacto" icon={Mail} label="Contacto" />
+                    <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-8 mb-4 ml-2">Global</div>
+                    <SidebarButton tab="brand" icon={Edit} label="Marca" />
+                    <SidebarButton tab="navigation" icon={MenuIcon} label="Menú" />
+                    <button onClick={resetContent} className="w-full mt-8 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 flex items-center gap-3 text-sm font-bold border border-transparent transition-all"><RotateCcw size={18} /> Restaurar Fábrica</button>
                 </div>
 
-                <div className="md:col-span-3 space-y-6">
-                    {/* -- HERO CAROUSEL EDITOR -- */}
-                    {activeTab === 'hero-carousel' && (
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                            <div className="flex justify-between items-center mb-6">
-                                <h3 className="text-lg font-bold text-gray-800">Carrusel de la Página de Inicio</h3>
-                                <button onClick={handleAddHeroSlide} className="flex items-center gap-2 text-sm bg-[#0f62fe] text-white px-3 py-1.5 rounded-full hover:bg-[#0043ce]">
-                                    <Plus size={16} /> Agregar Slide
-                                </button>
-                            </div>
-
-                            <div className="space-y-8">
-                                {(content.heroImages || []).map((slide, index) => (
-                                    <div key={slide.id} className="bg-gray-50 p-6 rounded-xl border border-gray-200 space-y-4 relative group">
-                                        <div className="absolute -top-3 -left-3 w-8 h-8 bg-gray-800 text-white rounded-full flex items-center justify-center font-bold text-sm">
-                                            {index + 1}
+                <div className="lg:col-span-3 space-y-6">
+                    {/* Hero */}
+                    {activeTab === 'hero' && (
+                        <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-8">
+                            <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">Carrusel de Inicio</h2><button onClick={() => updateHeroImages([...content.heroImages, { id: Math.random().toString(36).substr(2, 9), url: '', title: '', description: '' }])} className="bg-[#0f62fe] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2"><Plus size={16} /> Agregar Slide</button></div>
+                            <div className="space-y-6">{content.heroImages.map((s) => (
+                                <div key={s.id} className="p-6 bg-gray-50 rounded-2xl border relative">
+                                    <button onClick={() => updateHeroImages(content.heroImages.filter(x => x.id !== s.id))} className="absolute top-4 right-4 text-red-400 hover:text-red-600"><Trash2 size={20} /></button>
+                                    <div className="grid md:grid-cols-2 gap-6">
+                                        <div className="space-y-4">
+                                            <input type="text" value={s.title} onChange={e => updateHeroImages(content.heroImages.map(x => x.id === s.id ? {...x, title: e.target.value} : x))} className="w-full p-3 border rounded-xl text-sm" placeholder="Título" />
+                                            <textarea value={s.description} onChange={e => updateHeroImages(content.heroImages.map(x => x.id === s.id ? {...x, description: e.target.value} : x))} className="w-full p-3 border rounded-xl text-sm h-24" placeholder="Slogan" />
                                         </div>
-                                        <button 
-                                            onClick={() => handleDeleteHeroSlide(slide.id)}
-                                            className="absolute top-2 right-2 text-gray-400 hover:text-red-500 p-2"
-                                        >
-                                            <Trash2 size={20} />
-                                        </button>
-                                        
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div className="space-y-4">
-                                                <div>
-                                                    <label className="text-xs text-gray-500 uppercase font-bold">Título del Slide</label>
-                                                    <input
-                                                        type="text"
-                                                        value={slide.title}
-                                                        onChange={(e) => handleHeroSlideChange(slide.id, 'title', e.target.value)}
-                                                        className="w-full bg-white border border-gray-300 rounded px-3 py-2 text-sm focus:border-[#0f62fe] outline-none"
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label className="text-xs text-gray-500 uppercase font-bold">Descripción / Slogan</label>
-                                                    <textarea
-                                                        value={slide.description}
-                                                        onChange={(e) => handleHeroSlideChange(slide.id, 'description', e.target.value)}
-                                                        className="w-full bg-white border border-gray-300 rounded px-3 py-2 text-sm focus:border-[#0f62fe] outline-none h-20 resize-none"
-                                                    />
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <MediaEditor
-                                                    label="Imagen URL"
-                                                    value={slide.url}
-                                                    onChange={(url) => handleHeroSlideChange(slide.id, 'url', url)}
-                                                />
-                                                {slide.url && (
-                                                    <div className="mt-2 h-32 rounded overflow-hidden border border-gray-200">
-                                                        <img src={slide.url} alt="Preview" className="w-full h-full object-cover" />
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
+                                        <MediaEditor value={s.url} onChange={url => updateHeroImages(content.heroImages.map(x => x.id === s.id ? {...x, url} : x))} label="Imagen URL" />
                                     </div>
-                                ))}
-                            </div>
+                                </div>
+                            ))}</div>
                         </div>
                     )}
 
-                    {/* -- CONTENT EDITOR -- */}
-                    {activeTab === 'content' && (
-                        <div className="grid grid-cols-1 gap-8">
-                            {sections.map((sectionKey) => {
-                                const data = content[sectionKey];
-                                if (!data) return null;
-                                return (
-                                    <div key={sectionKey} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                                        <div className="bg-gray-50 px-6 py-3 border-b border-gray-200 uppercase tracking-wider text-xs font-bold text-gray-500">
-                                            Sección: {sectionKey}
-                                        </div>
-                                        <div className="p-6 space-y-4">
-                                            <input
-                                                type="text"
-                                                value={data.title}
-                                                onChange={(e) => handleTextChange(sectionKey, 'title', e.target.value)}
-                                                className="w-full font-bold text-lg border-b border-gray-300 focus:border-[#0f62fe] outline-none py-1 placeholder-gray-400"
-                                                placeholder="Título Principal"
-                                            />
-                                            <textarea
-                                                value={data.description}
-                                                onChange={(e) => handleTextChange(sectionKey, 'description', e.target.value)}
-                                                className="w-full text-gray-600 border border-gray-200 rounded p-3 focus:border-[#0f62fe] outline-none resize-none h-24 text-sm"
-                                                placeholder="Descripción de la sección..."
-                                            />
-                                            <div className="pt-2">
-                                                <MediaEditor
-                                                    label="Imagen de Fondo / Principal"
-                                                    value={data.imageUrl}
-                                                    onChange={(url) => handleTextChange(sectionKey, 'imageUrl', url)}
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    )}
-
-                    {/* -- NAVIGATION EDITOR -- */}
-                    {activeTab === 'navigation' && (
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                            <div className="flex justify-between items-center mb-6">
-                                <h3 className="text-lg font-bold text-gray-800">Estructura del Menú</h3>
-                                <button onClick={handleAddNavItem} className="flex items-center gap-2 text-sm bg-[#0f62fe] text-white px-3 py-1.5 rounded-full hover:bg-[#0043ce]">
-                                    <Plus size={16} /> Agregar Link
-                                </button>
-                            </div>
-
+                    {/* Nosotros */}
+                    {activeTab === 'nosotros' && (
+                        <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-6">
+                            <h2 className="text-2xl font-bold">Página Nosotros</h2>
                             <div className="space-y-4">
-                                {content.navigation.map((item) => (
-                                    <div key={item.id} className="flex items-center gap-4 bg-gray-50 p-4 rounded-lg border border-gray-100 group">
-                                        <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="text-xs text-gray-500 uppercase font-bold">Etiqueta</label>
-                                                <input
-                                                    type="text"
-                                                    value={item.name}
-                                                    onChange={(e) => handleNavChange(item.id, 'name', e.target.value)}
-                                                    className="w-full bg-white border border-gray-300 rounded px-2 py-1 text-sm focus:border-[#0f62fe] outline-none"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="text-xs text-gray-500 uppercase font-bold">Ruta (Path)</label>
-                                                <input
-                                                    type="text"
-                                                    value={item.path}
-                                                    onChange={(e) => handleNavChange(item.id, 'path', e.target.value)}
-                                                    className="w-full bg-white border border-gray-300 rounded px-2 py-1 text-sm focus:border-[#0f62fe] outline-none font-mono text-gray-600"
-                                                />
-                                            </div>
-                                        </div>
-                                        <button
-                                            onClick={() => handleDeleteNavItem(item.id)}
-                                            className="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors"
-                                            title="Eliminar"
-                                        >
-                                            <Trash2 size={18} />
-                                        </button>
-                                    </div>
-                                ))}
+                                <label className="text-xs font-bold uppercase text-gray-400">Título Hero</label>
+                                <input type="text" value={content.nosotros.title} onChange={e => updateSection('nosotros', { title: e.target.value })} className="w-full p-3 border rounded-xl text-lg font-bold" />
+                                <label className="text-xs font-bold uppercase text-gray-400">Historia</label>
+                                <textarea value={content.nosotros.historia} onChange={e => updateSection('nosotros', { historia: e.target.value })} className="w-full p-3 border rounded-xl h-32" />
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div><label className="text-xs font-bold uppercase text-gray-400">Misión</label><textarea value={content.nosotros.mision} onChange={e => updateSection('nosotros', { mision: e.target.value })} className="w-full p-3 border rounded-xl h-24" /></div>
+                                    <div><label className="text-xs font-bold uppercase text-gray-400">Visión</label><textarea value={content.nosotros.vision} onChange={e => updateSection('nosotros', { vision: e.target.value })} className="w-full p-3 border rounded-xl h-24" /></div>
+                                </div>
                             </div>
                         </div>
                     )}
 
-                    {/* -- BRAND / LOGO EDITOR -- */}
-                    {activeTab === 'brand' && (
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                            <h3 className="text-lg font-bold text-gray-800 mb-6">Identidad de Marca</h3>
-                            <div className="space-y-6">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">Nombre de la Empresa</label>
-                                    <input
-                                        type="text"
-                                        value={content.brand.name}
-                                        onChange={(e) => updateBrand({ name: e.target.value })}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-[#0f62fe] focus:border-[#0f62fe]"
-                                    />
+                    {/* Grid Pages */}
+                    {['servicios', 'productos', 'instrumentacion', 'aplicaciones'].includes(activeTab) && (
+                        <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-8">
+                            <div className="flex justify-between items-center uppercase font-bold tracking-widest"><h2 className="text-2xl">{activeTab}</h2><button onClick={() => addGridItem(activeTab as any)} className="bg-[#0f62fe] text-white px-4 py-2 rounded-xl text-sm flex items-center gap-2"><Plus size={16} /> Agregar</button></div>
+                            <div className="space-y-6">{(content[activeTab as keyof typeof content] as GridItem[]).map(item => (
+                                <div key={item.id} className="p-6 bg-gray-50 rounded-2xl border relative">
+                                    <button onClick={() => deleteGridItem(activeTab as any, item.id)} className="absolute top-4 right-4 text-red-400 hover:text-red-600"><Trash2 size={20} /></button>
+                                    <div className="grid md:grid-cols-2 gap-6">
+                                        <div className="space-y-4">
+                                            <input type="text" value={item.titulo} onChange={e => handleGridItemChange(activeTab as any, item.id, 'titulo', e.target.value)} className="w-full p-3 border rounded-xl text-sm font-bold" placeholder="Título" />
+                                            <textarea value={item.descripcion} onChange={e => handleGridItemChange(activeTab as any, item.id, 'descripcion', e.target.value)} className="w-full p-3 border rounded-xl text-sm h-20" placeholder="Descripción" />
+                                            <input type="text" value={item.categoria} onChange={e => handleGridItemChange(activeTab as any, item.id, 'categoria', e.target.value)} className="w-full p-3 border rounded-xl text-xs uppercase" placeholder="Categoría" />
+                                        </div>
+                                        <MediaEditor value={item.imageUrl} onChange={url => handleGridItemChange(activeTab as any, item.id, 'imageUrl', url)} label="Imagen" />
+                                    </div>
                                 </div>
-                                <MediaEditor
-                                    label="Logotipo Oficial (URL)"
-                                    value={content.brand.logoUrl}
-                                    onChange={(url) => updateBrand({ logoUrl: url })}
-                                    helperText="Sube tu logo a un host y pega el link aquí."
-                                />
-                                <div className="p-4 bg-gray-50 rounded-lg border border-dashed border-gray-300 flex justify-center items-center">
-                                    {content.brand.logoUrl ? (
-                                        <img src={content.brand.logoUrl} alt="Logo Preview" className="h-16 object-contain" />
-                                    ) : (
-                                        <span className="text-gray-400 italic">Sin logo configurado</span>
-                                    )}
+                            ))}</div>
+                        </div>
+                    )}
+
+                    {/* Contacto */}
+                    {activeTab === 'contacto' && (
+                        <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-6">
+                            <h2 className="text-2xl font-bold">Configuración de Contacto</h2>
+                            <div className="grid gap-4">
+                                <div><label className="text-xs font-bold uppercase text-gray-400">Título</label><input type="text" value={content.contacto.title} onChange={e => updateSection('contacto', { title: e.target.value })} className="w-full p-3 border rounded-xl font-bold" /></div>
+                                <div><label className="text-xs font-bold uppercase text-gray-400">Descripción</label><textarea value={content.contacto.description} onChange={e => updateSection('contacto', { description: e.target.value })} className="w-full p-3 border rounded-xl h-20" /></div>
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    <div><label className="text-xs font-bold uppercase text-gray-400">Dirección</label><input type="text" value={content.contacto.direccion} onChange={e => updateSection('contacto', { direccion: e.target.value })} className="w-full p-3 border rounded-xl" /></div>
+                                    <div><label className="text-xs font-bold uppercase text-gray-400">Teléfono</label><input type="text" value={content.contacto.telefono} onChange={e => updateSection('contacto', { telefono: e.target.value })} className="w-full p-3 border rounded-xl" /></div>
                                 </div>
+                                <div><label className="text-xs font-bold uppercase text-gray-400">Email</label><input type="text" value={content.contacto.email} onChange={e => updateSection('contacto', { email: e.target.value })} className="w-full p-3 border rounded-xl" /></div>
                             </div>
+                        </div>
+                    )}
+
+                    {/* Brand */}
+                    {activeTab === 'brand' && (
+                        <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-6">
+                            <h2 className="text-2xl font-bold">Identidad de Marca</h2>
+                            <div className="space-y-4">
+                                <label className="text-xs font-bold uppercase text-gray-400">Nombre de la Empresa</label>
+                                <input type="text" value={content.brand.name} onChange={e => updateBrand({ name: e.target.value })} className="w-full p-3 border rounded-xl" />
+                                <MediaEditor value={content.brand.logoUrl} onChange={logoUrl => updateBrand({ logoUrl })} label="Logotipo URL" />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Navigation */}
+                    {activeTab === 'navigation' && (
+                        <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-6">
+                            <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">Menú de Navegación</h2><button onClick={() => updateNavigation([...content.navigation, { id: Math.random().toString(36).substr(2, 9), name: 'Nuevo', path: '/' }])} className="bg-[#0f62fe] text-white px-4 py-2 rounded-xl text-sm flex items-center gap-2"><Plus size={16} /> Agregar Link</button></div>
+                            <div className="space-y-4">{content.navigation.map(n => (
+                                <div key={n.id} className="flex gap-4 items-end bg-gray-50 p-4 rounded-xl border">
+                                    <div className="flex-grow grid grid-cols-2 gap-4">
+                                        <div><label className="text-[10px] font-bold uppercase text-gray-400">Etiqueta</label><input type="text" value={n.name} onChange={e => updateNavigation(content.navigation.map(x => x.id === n.id ? {...x, name: e.target.value} : x))} className="w-full p-2 border rounded-lg text-sm" /></div>
+                                        <div><label className="text-[10px] font-bold uppercase text-gray-400">Ruta</label><input type="text" value={n.path} onChange={e => updateNavigation(content.navigation.map(x => x.id === n.id ? {...x, path: e.target.value} : x))} className="w-full p-2 border rounded-lg text-sm" /></div>
+                                    </div>
+                                    <button onClick={() => updateNavigation(content.navigation.filter(x => x.id !== n.id))} className="p-2 text-red-400 hover:text-red-600"><Trash2 size={20} /></button>
+                                </div>
+                            ))}</div>
                         </div>
                     )}
                 </div>

@@ -3,14 +3,14 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 // --- Interfaces ---
 
 export interface NavItem {
-    id: string; // unique id for list management
+    id: string;
     name: string;
     path: string;
 }
 
 export interface BrandSettings {
-    name: string; // Company Name text
-    logoUrl: string; // URL to the image
+    name: string;
+    logoUrl: string;
 }
 
 export interface SectionContent {
@@ -26,16 +26,32 @@ export interface HeroImage {
     description: string;
 }
 
+export interface GridItem {
+    id: string;
+    titulo: string;
+    descripcion: string;
+    imageUrl: string;
+    categoria: string;
+}
+
+export interface ContactSettings {
+    title: string;
+    description: string;
+    direccion: string;
+    telefono: string;
+    email: string;
+}
+
 export interface PageContent {
     brand: BrandSettings;
     navigation: NavItem[];
-    hero: SectionContent;
     heroImages: HeroImage[];
-    nosotros: SectionContent;
-    servicios: SectionContent;
-    productos: SectionContent;
-    contacto: SectionContent;
-    [key: string]: any; // fallback for loose typing if needed
+    nosotros: SectionContent & { historia: string; mision: string; vision: string; valores: string[] };
+    servicios: GridItem[];
+    productos: GridItem[];
+    instrumentacion: GridItem[];
+    aplicaciones: GridItem[];
+    contacto: ContactSettings;
 }
 
 // --- Default State ---
@@ -54,11 +70,6 @@ const defaultContent: PageContent = {
         { id: '6', name: 'Aplicaciones', path: '/aplicaciones' },
         { id: '7', name: 'Contacto', path: '/contacto' }
     ],
-    hero: {
-        title: "Control y Eficiencia en cada Gota",
-        description: "Soluciones para la administración, distribución y control del agua.",
-        imageUrl: "https://placehold.co/1920x1080/003366/ffffff?text=Huma+Hero+Image"
-    },
     heroImages: [
         {
             id: 'h1',
@@ -74,61 +85,65 @@ const defaultContent: PageContent = {
         }
     ],
     nosotros: {
-        title: "Sobre Nosotros",
-        description: "Brindar la llave a las mejores soluciones tecnológicas de control y medición.",
-        imageUrl: "https://placehold.co/800x600/005b96/ffffff?text=Nosotros"
+        title: "Nuestra misión es transformar la administración del agua con ingeniería de precisión.",
+        description: "Expertos en control hídrico desde 1993, integrando las mejores marcas tecnológicas del mercado.",
+        imageUrl: "https://placehold.co/800x600/005b96/ffffff?text=Nosotros",
+        historia: "Brindar la llave a las mejores soluciones tecnológicas de control y medición.",
+        mision: "Proveer soluciones integrales en automatización para el sector hídrico.",
+        vision: "Ser líderes nacionales en tecnología de control de agua.",
+        valores: ['Pasión', 'Calidad', 'Innovación']
     },
-    servicios: {
-        title: "Nuestros Servicios",
-        description: "Automatización de pozos, industrial y agrícola.",
-        imageUrl: "https://placehold.co/800x600/6497b1/ffffff?text=Servicios"
-    },
-    productos: {
-        title: "Catálogo de Productos",
-        description: "Hardware y Software especializado.",
-        imageUrl: "https://placehold.co/800x600/b3cde0/005b96?text=Productos"
-    },
+    servicios: [
+        { id: 's1', titulo: 'Asesoría Técnica', descripcion: 'Consultoría especializada en sistemas de agua.', imageUrl: 'https://images.unsplash.com/photo-1454165833767-1316b321603b?q=80&w=600', categoria: 'Consultoría' }
+    ],
+    productos: [
+        { id: 'p1', titulo: 'Válvulas de Control', descripcion: 'Alta precisión en flujo.', imageUrl: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=600', categoria: 'Hardware' }
+    ],
+    instrumentacion: [
+        { id: 'i1', titulo: 'Sensores de Nivel', descripcion: 'Monitoreo en tiempo real de niveles críticos.', imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=600', categoria: 'Sensores' }
+    ],
+    aplicaciones: [
+        { id: 'a1', titulo: 'Plantas de Tratamiento', descripcion: 'Optimización de procesos hídricos.', imageUrl: 'https://images.unsplash.com/photo-1581094271901-8022df4466f9?q=80&w=600', categoria: 'Industrial' }
+    ],
     contacto: {
-        title: "Contáctanos",
+        title: "Estamos listos para optimizar su infraestructura.",
         description: "Estamos listos para atender tus necesidades.",
-        imageUrl: "https://placehold.co/800x600/005b96/ffffff?text=Contacto"
+        direccion: "Blvd. Río Fuerte No. 2425, Los Mochis",
+        telefono: "(668) 123 0326",
+        email: "contacto@huma.mx"
     }
 };
 
-// --- Context ---
-
 interface ContentContextType {
     content: PageContent;
-    updateSection: (sectionKey: string, data: Partial<SectionContent>) => void;
+    updateSection: (sectionKey: keyof PageContent, data: any) => void;
     updateBrand: (data: Partial<BrandSettings>) => void;
     updateNavigation: (newNav: NavItem[]) => void;
     updateHeroImages: (images: HeroImage[]) => void;
+    updateGridItems: (section: 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones', items: GridItem[]) => void;
     resetContent: () => void;
 }
 
 const ContentContext = createContext<ContentContextType | undefined>(undefined);
 
-// --- Provider ---
-
 export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [content, setContent] = useState<PageContent>(() => {
         try {
-            const savedContent = localStorage.getItem('huma_site_content_v2'); // v2 key to avoid conflicts
+            const savedContent = localStorage.getItem('huma_site_content_v3');
             return savedContent ? JSON.parse(savedContent) : defaultContent;
         } catch (error) {
-            console.error("Error loading content:", error);
             return defaultContent;
         }
     });
 
     useEffect(() => {
-        localStorage.setItem('huma_site_content_v2', JSON.stringify(content));
+        localStorage.setItem('huma_site_content_v3', JSON.stringify(content));
     }, [content]);
 
-    const updateSection = (sectionKey: string, data: Partial<SectionContent>) => {
+    const updateSection = (sectionKey: keyof PageContent, data: any) => {
         setContent(prev => ({
             ...prev,
-            [sectionKey]: { ...prev[sectionKey], ...data }
+            [sectionKey]: { ...(prev[sectionKey] as object), ...data }
         }));
     };
 
@@ -153,6 +168,13 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
         }));
     };
 
+    const updateGridItems = (section: 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones', items: GridItem[]) => {
+        setContent(prev => ({
+            ...prev,
+            [section]: items
+        }));
+    };
+
     const resetContent = () => {
         if (confirm("¿Estás seguro de restaurar todos los valores por defecto?")) {
             setContent(defaultContent);
@@ -160,7 +182,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     };
 
     return (
-        <ContentContext.Provider value={{ content, updateSection, updateBrand, updateNavigation, updateHeroImages, resetContent }}>
+        <ContentContext.Provider value={{ content, updateSection, updateBrand, updateNavigation, updateHeroImages, updateGridItems, resetContent }}>
             {children}
         </ContentContext.Provider>
     );

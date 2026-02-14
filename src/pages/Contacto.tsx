@@ -21,10 +21,24 @@ const Contacto: React.FC = () => {
                     <h2 className="text-sm font-bold uppercase tracking-widest text-[#161616] mb-12">Información Corporativa</h2>
                     <div className="space-y-16">
                         <div className="group">
-                            <h3 className="text-xs font-bold text-[#525252] uppercase mb-4 tracking-widest group-hover:text-[#0F62FE] transition-colors">Ubicación y Descripción</h3>
-                            <p className="text-2xl font-light text-[#161616] leading-tight">
+                            <h3 className="text-xs font-bold text-[#525252] uppercase mb-4 tracking-widest group-hover:text-[#0F62FE] transition-colors">Nuestro Objetivo</h3>
+                            <p className="text-2xl font-light text-[#161616] leading-tight mb-8">
                                 {contacto.description}
                             </p>
+                        </div>
+                        <div className="space-y-8">
+                            <div>
+                                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Dirección</h3>
+                                <p className="text-xl font-light">{contacto.direccion}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Teléfono</h3>
+                                <p className="text-xl font-light">{contacto.telefono}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Email</h3>
+                                <p className="text-xl font-light">{contacto.email}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -34,11 +48,7 @@ const Contacto: React.FC = () => {
                     <form className="space-y-8">
                         <div>
                             <label className="block text-xs font-bold text-[#525252] uppercase mb-2">Nombre completo</label>
-                            <input
-                                type="text"
-                                className="w-full bg-white border-b-2 border-[#e0e0e0] focus:border-[#0F62FE] p-4 outline-none transition-colors text-lg font-light"
-                                placeholder="Escribe tu nombre..."
-                            />
+                            <input type="text" className="w-full bg-white border-b-2 border-[#e0e0e0] focus:border-[#0F62FE] p-4 outline-none transition-colors text-lg font-light" placeholder="Escribe tu nombre..." />
                         </div>
                         <button className="w-full bg-[#161616] text-white p-5 font-medium hover:bg-[#393939] active:bg-[#0F62FE] transition-all flex justify-between items-center group">
                             <span className="uppercase tracking-widest text-sm font-bold">Enviar Requerimiento</span>
