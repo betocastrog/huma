@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
+import { ChevronLeft, ChevronRight, Activity } from 'lucide-react';
+import DynamicGrid from '../components/DynamicGrid';
 
 const Inicio: React.FC = () => {
     const { content } = useContent();
@@ -21,7 +22,7 @@ const Inicio: React.FC = () => {
 
     return (
         <div className="pt-12 md:pt-14">
-            {/* Hero Section - IBM Style with Carousel */}
+            {/* Hero Section */}
             <section className="relative min-h-[70vh] flex items-center bg-[#161616] overflow-hidden">
                 {slides.length > 0 ? (
                     slides.map((slide, index) => (
@@ -51,7 +52,6 @@ const Inicio: React.FC = () => {
                                 </div>
                             </div>
 
-                            {/* Background Image */}
                             <div className="absolute top-0 right-0 w-full lg:w-1/2 h-full opacity-30 lg:opacity-60">
                                 <img
                                     src={slide.url}
@@ -68,7 +68,6 @@ const Inicio: React.FC = () => {
                     </div>
                 )}
 
-                {/* Controls */}
                 {slides.length > 1 && (
                     <>
                         <button
@@ -83,8 +82,6 @@ const Inicio: React.FC = () => {
                         >
                             <ChevronRight size={32} />
                         </button>
-                        
-                        {/* Indicators */}
                         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex gap-2">
                             {slides.map((_, i) => (
                                 <button
@@ -98,31 +95,11 @@ const Inicio: React.FC = () => {
                 )}
             </section>
 
-            {/* Clientes Section - remains same as before but using context data if available */}
-            {/* Note: In this version we'll keep the mock clients or adapt them if they were in context */}
-            <section className="py-24 bg-white border-b border-[#e0e0e0] overflow-hidden">
-                <div className="max-w-[1584px] mx-auto px-4 mb-16 flex items-end justify-between border-b border-[#f4f4f4] pb-8">
-                    <h2 className="text-3xl md:text-4xl font-light text-[#161616]">Nuestros Clientes</h2>
-                    <span className="text-[10px] font-bold text-[#d12771] uppercase tracking-[0.2em] mb-1">Verificación Industrial Activa</span>
-                </div>
+            {/* Featured Sections */}
+            <DynamicGrid sectionKey="servicios" items={content.servicios} limit={3} />
+            <DynamicGrid sectionKey="productos" items={content.productos} limit={3} />
 
-                <div className="relative group">
-                    <div className="flex animate-scroll whitespace-nowrap">
-                        {/* Mock data for visualization since Inicio.tsx originally used siteData.sections.inicio.clientes */}
-                        {Array.from({ length: 12 }).map((_, index) => (
-                            <div
-                                key={index}
-                                className="inline-flex items-center justify-center bg-white px-12 h-32 border-r border-[#e0e0e0] grayscale hover:grayscale-0 transition-all min-w-[250px]"
-                            >
-                                <span className="text-[#161616] font-bold uppercase tracking-tighter text-lg italic">
-                                    CLIENTE {index + 1}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
+            {/* Industrial Quote Section */}
             <section className="py-32 bg-[#161616]">
                 <div className="max-w-[1584px] mx-auto px-4">
                     <div className="bg-[#262626] p-12 md:p-24 border-l-8 border-[#d12771] relative overflow-hidden">
