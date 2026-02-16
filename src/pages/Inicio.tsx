@@ -8,6 +8,7 @@ const Inicio: React.FC = () => {
     const [currentSlide, setCurrentSlide] = useState(0);
 
     const slides = content.heroImages || [];
+    const clients = content.clients || [];
 
     useEffect(() => {
         if (slides.length <= 1) return;
@@ -93,6 +94,31 @@ const Inicio: React.FC = () => {
                         </div>
                     </>
                 )}
+            </section>
+
+            {/* Client Logo Carousel */}
+            <section className="py-24 bg-white border-b border-[#e0e0e0] overflow-hidden">
+                <div className="max-w-[1584px] mx-auto px-4 mb-16 flex items-end justify-between border-b border-[#f4f4f4] pb-8">
+                    <h2 className="text-3xl md:text-4xl font-light text-[#161616]">Nuestros Clientes</h2>
+                    <span className="text-[10px] font-bold text-[#d12771] uppercase tracking-[0.2em] mb-1">Verificación Industrial Activa</span>
+                </div>
+
+                <div className="relative group">
+                    <div className="flex animate-scroll whitespace-nowrap">
+                        {[...clients, ...clients].map((cliente, index) => (
+                            <div
+                                key={index}
+                                className="inline-flex items-center justify-center bg-white px-12 h-32 border-r border-[#e0e0e0] grayscale hover:grayscale-0 transition-all min-w-[250px]"
+                            >
+                                <img
+                                    src={cliente.logoUrl}
+                                    alt={cliente.name}
+                                    className="h-16 w-auto object-contain max-w-[180px]"
+                                />
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </section>
 
             {/* Featured Sections */}

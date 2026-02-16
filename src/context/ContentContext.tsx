@@ -34,6 +34,12 @@ export interface GridItem {
     categoria: string;
 }
 
+export interface Client {
+    id: string;
+    name: string;
+    logoUrl: string;
+}
+
 export interface ContactSettings {
     title: string;
     description: string;
@@ -46,6 +52,7 @@ export interface PageContent {
     brand: BrandSettings;
     navigation: NavItem[];
     heroImages: HeroImage[];
+    clients: Client[];
     nosotros: SectionContent & { historia: string; mision: string; vision: string; valores: string[] };
     servicios: GridItem[];
     productos: GridItem[];
@@ -84,6 +91,14 @@ const defaultContent: PageContent = {
             description: 'Innovación en Automatización Hídrica'
         }
     ],
+    clients: [
+        { id: 'c1', name: 'Cliente 1', logoUrl: 'https://placehold.co/200x100/ffffff/161616?text=Cliente+1' },
+        { id: 'c2', name: 'Cliente 2', logoUrl: 'https://placehold.co/200x100/ffffff/161616?text=Cliente+2' },
+        { id: 'c3', name: 'Cliente 3', logoUrl: 'https://placehold.co/200x100/ffffff/161616?text=Cliente+3' },
+        { id: 'c4', name: 'Cliente 4', logoUrl: 'https://placehold.co/200x100/ffffff/161616?text=Cliente+4' },
+        { id: 'c5', name: 'Cliente 5', logoUrl: 'https://placehold.co/200x100/ffffff/161616?text=Cliente+5' },
+        { id: 'c6', name: 'Cliente 6', logoUrl: 'https://placehold.co/200x100/ffffff/161616?text=Cliente+6' }
+    ],
     nosotros: {
         title: "Nuestra misión es transformar la administración del agua con ingeniería de precisión.",
         description: "Expertos en control hídrico desde 1993, integrando las mejores marcas tecnológicas del mercado.",
@@ -121,6 +136,7 @@ interface ContentContextType {
     updateNavigation: (newNav: NavItem[]) => void;
     updateHeroImages: (images: HeroImage[]) => void;
     updateGridItems: (section: 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones', items: GridItem[]) => void;
+    updateClients: (clients: Client[]) => void;
     resetContent: () => void;
 }
 
@@ -129,7 +145,7 @@ const ContentContext = createContext<ContentContextType | undefined>(undefined);
 export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [content, setContent] = useState<PageContent>(() => {
         try {
-            const savedContent = localStorage.getItem('huma_site_content_v3');
+            const savedContent = localStorage.getItem('huma_site_content_v4');
             return savedContent ? JSON.parse(savedContent) : defaultContent;
         } catch (error) {
             return defaultContent;
@@ -137,7 +153,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     });
 
     useEffect(() => {
-        localStorage.setItem('huma_site_content_v3', JSON.stringify(content));
+        localStorage.setItem('huma_site_content_v4', JSON.stringify(content));
     }, [content]);
 
     const updateSection = (sectionKey: keyof PageContent, data: any) => {
@@ -175,6 +191,13 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
         }));
     };
 
+    const updateClients = (clients: Client[]) => {
+        setContent(prev => ({
+            ...prev,
+            clients: clients
+        }));
+    };
+
     const resetContent = () => {
         if (confirm("¿Estás seguro de restaurar todos los valores por defecto?")) {
             setContent(defaultContent);
@@ -182,7 +205,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     };
 
     return (
-        <ContentContext.Provider value={{ content, updateSection, updateBrand, updateNavigation, updateHeroImages, updateGridItems, resetContent }}>
+        <ContentContext.Provider value={{ content, updateSection, updateBrand, updateNavigation, updateHeroImages, updateGridItems, updateClients, resetContent }}>
             {children}
         </ContentContext.Provider>
     );

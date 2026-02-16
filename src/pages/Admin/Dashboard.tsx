@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { useContent, GridItem } from '../../context/ContentContext';
+import { useContent, GridItem, Client } from '../../context/ContentContext';
 import MediaEditor from '../../components/Admin/MediaEditor';
-import { LogOut, RotateCcw, Monitor, LayoutDashboard, Menu as MenuIcon, Image as ImageIcon, Plus, Trash2, Edit, Info, Briefcase, Box, Activity, Layers, Mail } from 'lucide-react';
+import { LogOut, RotateCcw, Monitor, LayoutDashboard, Menu as MenuIcon, Image as ImageIcon, Plus, Trash2, Edit, Info, Briefcase, Box, Activity, Layers, Mail, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-type Tab = 'hero' | 'nosotros' | 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones' | 'contacto' | 'brand' | 'navigation';
+type Tab = 'hero' | 'nosotros' | 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones' | 'contacto' | 'brand' | 'navigation' | 'clients';
 
 const Dashboard = () => {
-    const { content, updateSection, updateBrand, updateNavigation, updateHeroImages, updateGridItems, resetContent } = useContent();
+    const { content, updateSection, updateBrand, updateNavigation, updateHeroImages, updateGridItems, updateClients, resetContent } = useContent();
     const navigate = useNavigate();
 
     const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -32,6 +32,11 @@ const Dashboard = () => {
 
     const deleteGridItem = (section: 'servicios' | 'productos' | 'instrumentacion' | 'aplicaciones', id: string) => {
         if (confirm('¿Eliminar?')) updateGridItems(section, content[section].filter(i => i.id !== id));
+    };
+
+    const handleClientChange = (id: string, field: keyof Client, value: string) => {
+        const newClients = content.clients.map(c => c.id === id ? { ...c, [field]: value } : c);
+        updateClients(newClients);
     };
 
     if (!isAuthenticated) return (
@@ -68,6 +73,7 @@ const Dashboard = () => {
                 <div className="space-y-2">
                     <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 ml-2">Páginas</div>
                     <SidebarButton tab="hero" icon={ImageIcon} label="Inicio (Hero)" />
+                    <SidebarButton tab="clients" icon={Users} label="Clientes" />
                     <SidebarButton tab="nosotros" icon={Info} label="Nosotros" />
                     <SidebarButton tab="servicios" icon={Briefcase} label="Servicios" />
                     <SidebarButton tab="productos" icon={Box} label="Productos" />
@@ -81,7 +87,6 @@ const Dashboard = () => {
                 </div>
 
                 <div className="lg:col-span-3 space-y-6">
-                    {/* Hero */}
                     {activeTab === 'hero' && (
                         <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-8">
                             <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">Carrusel de Inicio</h2><button onClick={() => updateHeroImages([...content.heroImages, { id: Math.random().toString(36).substr(2, 9), url: '', title: '', description: '' }])} className="bg-[#0f62fe] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2"><Plus size={16} /> Agregar Slide</button></div>
@@ -100,7 +105,21 @@ const Dashboard = () => {
                         </div>
                     )}
 
-                    {/* Nosotros */}
+                    {activeTab === 'clients' && (
+                        <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-8">
+                            <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">Logos de Clientes</h2><button onClick={() => updateClients([...content.clients, { id: Math.random().toString(36).substr(2, 9), name: '', logoUrl: '' }])} className="bg-[#0f62fe] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2"><Plus size={16} /> Agregar Cliente</button></div>
+                            <div className="grid md:grid-cols-2 gap-6">{content.clients.map((c) => (
+                                <div key={c.id} className="p-6 bg-gray-50 rounded-2xl border relative">
+                                    <button onClick={() => updateClients(content.clients.filter(x => x.id !== c.id))} className="absolute top-4 right-4 text-red-400 hover:text-red-600"><Trash2 size={20} /></button>
+                                    <div className="space-y-4">
+                                        <input type="text" value={c.name} onChange={e => handleClientChange(c.id, 'name', e.target.value)} className="w-full p-3 border rounded-xl text-sm" placeholder="Nombre del Cliente" />
+                                        <MediaEditor value={c.logoUrl} onChange={logoUrl => handleClientChange(c.id, 'logoUrl', logoUrl)} label="Logo URL" />
+                                    </div>
+                                </div>
+                            ))}</div>
+                        </div>
+                    )}
+
                     {activeTab === 'nosotros' && (
                         <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-6">
                             <h2 className="text-2xl font-bold">Página Nosotros</h2>
@@ -117,7 +136,6 @@ const Dashboard = () => {
                         </div>
                     )}
 
-                    {/* Grid Pages */}
                     {['servicios', 'productos', 'instrumentacion', 'aplicaciones'].includes(activeTab) && (
                         <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-8">
                             <div className="flex justify-between items-center uppercase font-bold tracking-widest"><h2 className="text-2xl">{activeTab}</h2><button onClick={() => addGridItem(activeTab as any)} className="bg-[#0f62fe] text-white px-4 py-2 rounded-xl text-sm flex items-center gap-2"><Plus size={16} /> Agregar</button></div>
@@ -137,7 +155,6 @@ const Dashboard = () => {
                         </div>
                     )}
 
-                    {/* Contacto */}
                     {activeTab === 'contacto' && (
                         <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-6">
                             <h2 className="text-2xl font-bold">Configuración de Contacto</h2>
@@ -153,7 +170,6 @@ const Dashboard = () => {
                         </div>
                     )}
 
-                    {/* Brand */}
                     {activeTab === 'brand' && (
                         <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-6">
                             <h2 className="text-2xl font-bold">Identidad de Marca</h2>
@@ -165,7 +181,6 @@ const Dashboard = () => {
                         </div>
                     )}
 
-                    {/* Navigation */}
                     {activeTab === 'navigation' && (
                         <div className="bg-white p-8 rounded-2xl shadow-sm border space-y-6">
                             <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">Menú de Navegación</h2><button onClick={() => updateNavigation([...content.navigation, { id: Math.random().toString(36).substr(2, 9), name: 'Nuevo', path: '/' }])} className="bg-[#0f62fe] text-white px-4 py-2 rounded-xl text-sm flex items-center gap-2"><Plus size={16} /> Agregar Link</button></div>
