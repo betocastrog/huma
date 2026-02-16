@@ -11,16 +11,15 @@ const DynamicNavbar: React.FC = () => {
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
     return (
-        <nav className="fixed top-0 left-0 w-full bg-white text-[#161616] border-b border-[#e0e0e0] z-50 h-14">
+        <nav className="fixed top-0 left-0 w-full bg-white text-[#161616] border-b border-[#e0e0e0] z-50 h-16 md:h-20">
             <div className="max-w-[1584px] mx-auto px-4 h-full flex items-center justify-between">
                 <div className="flex items-center gap-4 md:gap-8 h-full">
-                    <Link to="/" className="flex items-center gap-2 pr-4 md:pr-6 md:border-r md:border-[#e0e0e0] h-full" onClick={() => setIsMenuOpen(false)}>
+                    <Link to="/" className="flex items-center gap-2 pr-4 md:pr-10 md:border-r md:border-[#e0e0e0] h-full" onClick={() => setIsMenuOpen(false)}>
                         <img
                             src={content.brand.logoUrl}
                             alt="Logo"
-                            className="h-7 md:h-8 w-auto object-contain"
+                            className="h-10 md:h-12 w-auto object-contain"
                         />
-                        <span className="hidden sm:inline font-bold text-sm uppercase tracking-tighter">Huma</span>
                     </Link>
 
                     {/* Desktop Navigation */}
@@ -60,7 +59,7 @@ const DynamicNavbar: React.FC = () => {
             </div>
 
             {/* Mobile Navigation Drawer */}
-            <div className={`fixed inset-0 top-14 bg-white z-40 transition-transform duration-300 md:hidden ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+            <div className={`fixed inset-0 top-16 md:top-20 bg-white z-40 transition-transform duration-300 md:hidden ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
                 <div className="flex flex-col p-6 space-y-4">
                     {content.navigation.map((item) => (
                         <Link

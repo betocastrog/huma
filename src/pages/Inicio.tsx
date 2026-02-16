@@ -22,7 +22,7 @@ const Inicio: React.FC = () => {
     const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
 
     return (
-        <div className="pt-14">
+        <div className="pt-16 md:pt-20">
             {/* Hero Section */}
             <section className="relative min-h-[85vh] md:min-h-[70vh] flex items-center bg-[#161616] overflow-hidden">
                 {slides.length > 0 ? (
