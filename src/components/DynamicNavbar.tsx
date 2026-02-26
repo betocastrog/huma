@@ -16,7 +16,7 @@ const DynamicNavbar: React.FC = () => {
                 <div className="flex items-center gap-4 md:gap-8 h-full">
                     <Link to="/" className="flex items-center gap-2 pr-4 md:pr-10 md:border-r md:border-[#e0e0e0] h-full" onClick={() => setIsMenuOpen(false)}>
                         <img
-                            src={content.brand.logoUrl}
+                            src="/logo.svg"
                             alt="Logo"
                             className="h-10 md:h-12 w-auto object-contain"
                         />

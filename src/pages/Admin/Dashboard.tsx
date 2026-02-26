@@ -176,7 +176,9 @@ const Dashboard = () => {
                             <div className="space-y-4">
                                 <label className="text-xs font-bold uppercase text-gray-400">Nombre de la Empresa</label>
                                 <input type="text" value={content.brand.name} onChange={e => updateBrand({ name: e.target.value })} className="w-full p-3 border rounded-xl" />
-                                <MediaEditor value={content.brand.logoUrl} onChange={logoUrl => updateBrand({ logoUrl })} label="Logotipo URL" />
+                                <div className="p-4 bg-blue-50 text-blue-700 rounded-xl text-sm border border-blue-100">
+                                    El logotipo de la empresa está configurado como fijo y no puede ser modificado desde el panel para preservar la identidad corporativa.
+                                </div>
                             </div>
                         </div>
                     )}
